@@ -1,22 +1,22 @@
 ```mermaid
 graph TD
-    A([Начало]) --> B[Импорт requests, json]
-    B --> C[/Ввод: IP_TO_CHECK, API-ключ/]
-    C --> D[Формирование запроса]
-    D --> E[Отправка GET-запроса]
+    A([Start]) --> B[Import requests, json]
+    B --> C[/Input: IP_TO_CHECK, API key/]
+    C --> D[Build request]
+    D --> E[Send GET request]
     
-    E --> F{Связь успешна?}
-    F -- Нет --> G[/Ошибка подключения/]
+    E --> F{Connection successful?}
+    F -- No --> G[/Connection error/]
     
-    F -- Да --> H[Распаковка JSON]
-    H --> I[Извлечение score, country]
-    I --> J[/Вывод сырых фактов/]
+    F -- Yes --> H[Parse JSON]
+    H --> I[Extract score, country]
+    I --> J[/Output raw facts/]
     
     J --> K{score > 50?}
-    K -- Да --> L[/АЛЕРТ: Опасный IP/]
-    K -- Нет --> M[/Безопасный IP/]
+    K -- Yes --> L[/ALERT: Malicious IP/]
+    K -- No --> M[/Safe IP/]
     
-    L --> N([Конец])
+    L --> N([End])
     M --> N
     G --> N
 ```
