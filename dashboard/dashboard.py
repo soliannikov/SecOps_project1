@@ -1,28 +1,28 @@
 import streamlit as st
 import requests
 
-# 1. Настройка страницы (теперь на всю ширину экрана)
+# 1. Page configuration (now full-width)
 st.set_page_config(page_title="Threat Intel Dashboard", page_icon="🛡️", layout="wide")
 
-# 2. БОКОВАЯ ПАНЕЛЬ (для настроек)
+# 2. SIDEBAR (for settings)
 with st.sidebar:
     st.image("https://img.icons8.com/color/96/000000/cyber-security.png", width=80)
-    st.header("⚙️ Настройки")
-    api_key = st.text_input("🔑 API-ключ AbuseIPDB", type="password")
+    st.header("⚙️ Settings")
+    api_key = st.text_input("🔑 AbuseIPDB API Key", type="password")
     st.markdown("---")
-    st.info("Здесь мы позже можем добавить поля для Telegram-бота (Token и Chat ID).")
+    st.info("Here we can later add fields for a Telegram bot (Token and Chat ID).")
 
-# 3. ОСНОВНОЙ ЭКРАН
+# 3. MAIN SCREEN
 st.title("🛡️ SecOps: Threat Intelligence")
-st.markdown("Продвинутый дашборд для проверки репутации IP-адресов.")
+st.markdown("Advanced dashboard for checking IP address reputation.")
 
-ip_to_check = st.text_input("🌐 Введите IP-адрес для проверки", "121.15.140.235")
+ip_to_check = st.text_input("🌐 Enter IP address to check", "121.15.140.235")
 
-if st.button("🚀 Запустить разведку"):
+if st.button("🚀 Launch Intel"):
     if not api_key:
-        st.sidebar.error("Сначала введите API-ключ слева!") # Ошибка появится в сайдбаре
+        st.sidebar.error("Please enter your API key in the sidebar first!") # The error will appear in the sidebar
     else:
-        with st.spinner("Анализируем базы данных хакеров..."):
+        with st.spinner("Analyzing threat databases..."):
             url = "https://api.abuseipdb.com/api/v2/check"
             querystring = {'ipAddress': ip_to_check, 'maxAgeInDays': '90'}
             headers = {'Accept': 'application/json', 'Key': api_key}
@@ -35,33 +35,33 @@ if st.button("🚀 Запустить разведку"):
                 score = data['data']['abuseConfidenceScore']
                 country = data['data']['countryCode']
                 usage_type = data['data']['usageType']
-                isp = data['data'].get('isp', 'Неизвестно')
+                isp = data['data'].get('isp', 'Unknown')
                 
                 st.markdown("---")
-                st.subheader("📊 Результаты анализа")
+                st.subheader("📊 Analysis Results")
                 
-                # Делаем 4 колонки для вывода
+                # Create 4 columns for output
                 col1, col2, col3, col4 = st.columns(4)
                 
-                # Добавляем цветовой индикатор (дельта) к оценке угрозы
+                # Add a color indicator (delta) to the threat score
                 if score > 50:
-                    col1.metric("Уровень угрозы", f"{score}/100", "Критично", delta_color="inverse")
+                    col1.metric("Threat Level", f"{score}/100", "Critical", delta_color="inverse")
                 else:
-                    col1.metric("Уровень угрозы", f"{score}/100", "В норме", delta_color="normal")
+                    col1.metric("Threat Level", f"{score}/100", "Normal", delta_color="normal")
                     
-                col2.metric("Страна", country)
-                col3.metric("Тип сети", usage_type)
-                col4.metric("Провайдер", isp)
+                col2.metric("Country", country)
+                col3.metric("Network Type", usage_type)
+                col4.metric("ISP", isp)
                 
                 if score > 50:
-                    st.error(f"🚨 АЛЕРТ: IP-адрес {ip_to_check} крайне подозрительный. Рекомендуется блокировка!")
+                    st.error(f"🚨 ALERT: IP address {ip_to_check} is highly suspicious. Blocking is recommended!")
                 else:
-                    st.success(f"✅ IP-адрес {ip_to_check} выглядит безопасным.")
-                    st.balloons() # Запускаем шарики успеха!
+                    st.success(f"✅ IP address {ip_to_check} appears safe.")
+                    st.balloons() # Launch success balloons!
                 
-                # Скрытый блок для инженеров
-                with st.expander("🔍 Посмотреть сырые данные от сервера (JSON)"):
+                # Hidden block for engineers
+                with st.expander("🔍 View raw server data (JSON)"):
                     st.json(data)
                     
             except Exception as e:
-                st.error(f"Ошибка при подключении к API: {e}")
+                st.error(f"Error connecting to API: {e}")
